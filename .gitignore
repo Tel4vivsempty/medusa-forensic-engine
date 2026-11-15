@@ -55,11 +55,11 @@ manifest.json
 sw.js
 core/medusa_core
 core/ws_bridge
-docs/
+docs/*
 !docs/.nojekyll
 !docs/index.html
-!docs/index.html
 !docs/privacy.html
+!docs/arquitectura-debate.md
 # MEDUSA - Lo privado NUNCA sube
 expediente_*.txt
 .sys_core_vault/
