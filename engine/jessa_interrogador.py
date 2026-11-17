@@ -42,10 +42,29 @@ def preguntas(resultado):
         )
 
     if resultado["fuentes_en_disputa"]:
-        agregar(
-            "medusa",
-            "¿Por que una fuente produce conclusiones opuestas?"
-        )
+        disputas = resultado["fuentes_en_disputa"]
+
+        if any(
+            c.get("tipo") == "HASHES_INCOMPATIBLES"
+            for c in disputas
+        ):
+            agregar(
+                "usuario",
+                "¿Que archivo original y version corresponde a cada registro?"
+            )
+            agregar(
+                "medusa",
+                "¿Se recalcularon los SHA-256 desde los originales?"
+            )
+
+        if any(
+            c.get("tipo") != "HASHES_INCOMPATIBLES"
+            for c in disputas
+        ):
+            agregar(
+                "medusa",
+                "¿Por que una fuente produce conclusiones opuestas?"
+            )
 
     if resultado["contraevidencia_independiente"] > 0:
         agregar(

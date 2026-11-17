@@ -156,6 +156,86 @@ class TestDebateEvidencial(unittest.TestCase):
         self.assertAlmostEqual(r["penalizacion_dependencia"], .8)
         self.assertAlmostEqual(r["apoyo_ajustado"], .9)
 
+    def test_fuente_mixta_no_duplica_apoyo(self):
+        a = v("Motor-A", "si", .90, "documento-X")
+        b = v("Motor-B", "si", .80, "documento-X")
+        a["fuente_sha256"] = "a" * 64
+
+        r = debatir([a, b])
+
+        self.assertAlmostEqual(r["apoyo_ajustado"], .90)
+        self.assertAlmostEqual(
+            r["penalizacion_dependencia"], .80
+        )
+        self.assertEqual(
+            r["estado"], "CORROBORACION_INSUFICIENTE"
+        )
+
+    def test_hashes_incompatibles_bloquean_apoyo(self):
+        a = v("Motor-A", "si", .90, "documento-X")
+        b = v("Motor-B", "si", .80, "documento-X")
+
+        a["fuente_sha256"] = "a" * 64
+        b["fuente_sha256"] = "b" * 64
+
+        r = debatir([a, b])
+
+        self.assertEqual(
+            r["estado"], "CONFLICTO_IDENTIDAD_FUENTE"
+        )
+        self.assertEqual(r["apoyo_ajustado"], 0)
+        self.assertAlmostEqual(
+            r["penalizacion_origen_conflictivo"], 1.70
+        )
+        self.assertEqual(
+            r["fuentes_en_disputa"][0]["tipo"],
+            "HASHES_INCOMPATIBLES"
+        )
+        self.assertIsNone(r["ganador"])
+
+    def test_jessa_identifica_hashes_distintos(self):
+        a = v("A", "si", .9, "documento-X")
+        b = v("B", "si", .8, "documento-X")
+
+        a["fuente_sha256"] = "a" * 64
+        b["fuente_sha256"] = "b" * 64
+
+        resultado = dialogar([a, b])
+        preguntas = resultado["preguntas"]
+
+        self.assertEqual(
+            resultado["debate"]["estado"],
+            "CONFLICTO_IDENTIDAD_FUENTE"
+        )
+
+        self.assertTrue(any(
+            p["destino"] == "medusa"
+            and "SHA-256" in p["pregunta"]
+            for p in preguntas
+        ))
+
+        self.assertTrue(any(
+            p["destino"] == "usuario"
+            and "version" in p["pregunta"]
+            for p in preguntas
+        ))
+
+        self.assertFalse(any(
+            "conclusiones opuestas" in p["pregunta"]
+            for p in preguntas
+        ))
+
+    def test_jessa_conserva_pregunta_contradiccion(self):
+        resultado = dialogar([
+            v("A", "si", .9, "X"),
+            v("B", "no", .8, "X")
+        ])
+
+        self.assertTrue(any(
+            "conclusiones opuestas" in p["pregunta"]
+            for p in resultado["preguntas"]
+        ))
+
     def test_hash_fuente_invalido(self):
         a = v("A", "si", .9)
         a["fuente_sha256"] = "sin_hash"

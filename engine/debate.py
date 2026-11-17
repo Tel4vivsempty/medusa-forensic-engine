@@ -97,18 +97,54 @@ def debatir(variantes):
             "No se deben mezclar afirmaciones distintas"
         )
 
+    # Agrupacion conservadora por identidad relacionada.
+    padres = {}
+
+    def raiz(clave):
+        while padres[clave] != clave:
+            padres[clave] = padres[padres[clave]]
+            clave = padres[clave]
+        return clave
+
+    def conectar(a, b):
+        padres[raiz(b)] = raiz(a)
+
+    identificadores_por_registro = []
+
+    for registro in registros:
+        identificadores = []
+
+        if registro["fuente_raiz"]:
+            identificadores.append(
+                ("declarada", registro["fuente_raiz"])
+            )
+
+        if registro["fuente_sha256"]:
+            identificadores.append(
+                ("sha256", registro["fuente_sha256"])
+            )
+
+        identificadores_por_registro.append(
+            identificadores
+        )
+
+        for clave in identificadores:
+            padres.setdefault(clave, clave)
+
+        if len(identificadores) == 2:
+            conectar(
+                identificadores[0],
+                identificadores[1]
+            )
+
     grupos = defaultdict(list)
     sin_fuente = []
 
-    for registro in registros:
-        origen = registro["fuente_raiz"]
-        fuente_sha256 = registro["fuente_sha256"]
-        # Una misma huella agrupa la fuente aunque cambie su alias.
-        # Huellas distintas NO prueban independencia documental.
-        clave = ("sha256:" + fuente_sha256 if fuente_sha256
-                 else "declarada:" + origen if origen else None)
-
-        if clave:
+    for registro, identificadores in zip(
+        registros, identificadores_por_registro
+    ):
+        if identificadores:
+            clave = raiz(identificadores[0])
             grupos[clave].append(registro)
         else:
             sin_fuente.append(registro)
@@ -120,7 +156,26 @@ def debatir(variantes):
     descuento_conflictos = 0.0
     conflictos = []
 
-    for origen, evidencias in sorted(grupos.items()):
+    for clave, evidencias in sorted(grupos.items()):
+        origen = f"{clave[0]}:{clave[1]}"
+
+        hashes = sorted({
+            e["fuente_sha256"]
+            for e in evidencias
+            if e["fuente_sha256"]
+        })
+
+        if len(hashes) > 1:
+            descuento_conflictos += sum(
+                e["confianza"] for e in evidencias
+            )
+            conflictos.append({
+                "fuente_raiz": origen,
+                "tipo": "HASHES_INCOMPATIBLES",
+                "hashes": hashes
+            })
+            continue
+
         posturas = {
             e["veredicto"] for e in evidencias
         }
@@ -188,6 +243,11 @@ def debatir(variantes):
 
     if "SIN_CRITERIO" in afirmaciones:
         estado = "CRITERIO_INCOMPLETO"
+    elif any(
+        c.get("tipo") == "HASHES_INCOMPATIBLES"
+        for c in conflictos
+    ):
+        estado = "CONFLICTO_IDENTIDAD_FUENTE"
     elif conflictos:
         estado = "DISCREPANCIA_DE_ORIGEN"
     elif sin_fuente:
