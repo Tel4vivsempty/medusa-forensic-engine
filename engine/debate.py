@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+import re
 from collections import defaultdict
 
 
@@ -60,6 +61,12 @@ def debatir(variantes):
             raise ValueError("Confianza fuera de rango")
 
         origen = v.get("fuente_raiz")
+        fuente_sha256 = v.get("fuente_sha256")
+        if fuente_sha256 is not None:
+            if (not isinstance(fuente_sha256, str)
+                    or not re.fullmatch(r"[a-fA-F0-9]{64}", fuente_sha256)):
+                raise ValueError("SHA-256 de fuente invalido")
+            fuente_sha256 = fuente_sha256.lower()
 
         if origen is not None and (
             not isinstance(origen, str)
@@ -79,6 +86,7 @@ def debatir(variantes):
             "veredicto": postura,
             "confianza": float(confianza),
             "fuente_raiz": origen or None,
+            "fuente_sha256": fuente_sha256,
             "sha256_evidencia": hash_evidencia(
                 v.get("evidencia")
             )
@@ -94,9 +102,14 @@ def debatir(variantes):
 
     for registro in registros:
         origen = registro["fuente_raiz"]
+        fuente_sha256 = registro["fuente_sha256"]
+        # Una misma huella agrupa la fuente aunque cambie su alias.
+        # Huellas distintas NO prueban independencia documental.
+        clave = ("sha256:" + fuente_sha256 if fuente_sha256
+                 else "declarada:" + origen if origen else None)
 
-        if origen:
-            grupos[origen].append(registro)
+        if clave:
+            grupos[clave].append(registro)
         else:
             sin_fuente.append(registro)
 
@@ -184,13 +197,10 @@ def debatir(variantes):
     elif independientes < 2:
         estado = "CORROBORACION_INSUFICIENTE"
     else:
-        estado = "APOYO_CONVERGENTE_REVISABLE"
+        # La coincidencia entre fuentes nominales no confirma independencia.
+        estado = "INDEPENDENCIA_NO_VERIFICADA"
 
-    accion = (
-        "revision_humana"
-        if estado == "APOYO_CONVERGENTE_REVISABLE"
-        else "solicitar_corroboracion"
-    )
+    accion = "solicitar_corroboracion"
 
     def redondear(numero):
         return round(numero, 6)
@@ -207,6 +217,9 @@ def debatir(variantes):
             if ajustado else 0.0
         ),
         "consenso_calibrado": False,
+        "calidad_respaldo": "NO_CALIBRADA",
+        "independencia_verificada": False,
+        "habilita_veredicto": False,
         "apoyo_bruto": redondear(bruto),
         "penalizacion_dependencia": redondear(
             descuento_dependencia
@@ -233,7 +246,7 @@ def debatir(variantes):
         "variantes": registros,
         "revision_humana": True,
         "advertencia": (
-            "La fuente raiz es declarada; "
+            "La fuente raiz y su SHA-256 son atributos declarados; "
             "no demuestra independencia real. "
             "El consenso no es probabilidad de verdad."
         ),

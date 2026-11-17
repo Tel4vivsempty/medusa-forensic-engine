@@ -14,7 +14,28 @@ ROOT = Path(__file__).resolve().parents[1]
 PY_RULES = ROOT / "rules/packs/script_python.json"
 
 
-def analizar(archivo, baseline=None, eventos=None, variantes=None):
+def _verificar_vinculo(variantes, entrada, expediente_id):
+    """Comprueba la vinculacion declarada, sin certificar autenticidad."""
+    if not isinstance(expediente_id, str) or not expediente_id.strip():
+        return ["EXPEDIENTE_NO_DECLARADO"]
+    if not entrada.get("sha256"):
+        return ["ARCHIVO_SIN_HUELLA"]
+    if not isinstance(variantes, list) or not variantes:
+        return ["VARIANTES_INVALIDAS"]
+    motivos = []
+    for indice, variante in enumerate(variantes):
+        if not isinstance(variante, dict):
+            motivos.append(f"VARIANTE_INVALIDA:{indice}")
+            continue
+        if variante.get("expediente_id") != expediente_id:
+            motivos.append(f"EXPEDIENTE_DIFERENTE:{indice}")
+        if variante.get("sha256_objetivo") != entrada["sha256"]:
+            motivos.append(f"OBJETIVO_NO_COINCIDE:{indice}")
+    return motivos
+
+
+def analizar(archivo, baseline=None, eventos=None, variantes=None,
+            expediente_id=None):
     if (baseline is None) != (eventos is None):
         raise ValueError(
             "Baseline y eventos deben proporcionarse juntos"
@@ -45,6 +66,32 @@ def analizar(archivo, baseline=None, eventos=None, variantes=None):
             baseline, eventos
         )
 
+    dialogo = None
+    if variantes is not None:
+        motivos = _verificar_vinculo(variantes, entrada, expediente_id)
+        if motivos:
+            # No sumar puntuaciones de un archivo o caso no comprobado.
+            dialogo = {
+                "schema": "medusa.dialogue.v1",
+                "estado": "VINCULO_NO_VERIFICADO",
+                "debate": None,
+                "motivos": motivos,
+                "preguntas": [
+                    {"destino": "usuario", "pregunta":
+                     "¿Cual es el expediente y hash del documento?"},
+                    {"destino": "medusa", "pregunta":
+                     "¿Las variantes se refieren a este archivo exacto?"}
+                ],
+                "revision_humana": True
+            }
+        else:
+            dialogo = dialogar(variantes)
+            dialogo["vinculo"] = {
+                "estado": "VINCULO_DECLARADO_COINCIDENTE",
+                "expediente_id": expediente_id,
+                "sha256_objetivo": entrada["sha256"]
+            }
+
     return {
         "schema": "medusa.pipeline.v1",
         "memoria": {
@@ -57,10 +104,7 @@ def analizar(archivo, baseline=None, eventos=None, variantes=None):
         "audit_chain": cadena,
         "revision_humana": "PENDIENTE",
         "veredicto": "no_automatico",
-        "dialogo_forense": (
-            dialogar(variantes)
-            if variantes is not None else None
-        )
+        "dialogo_forense": dialogo
     }
 
 

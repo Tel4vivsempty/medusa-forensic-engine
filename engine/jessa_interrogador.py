@@ -1,5 +1,7 @@
 """Preguntas bidireccionales Jessa-Medusa."""
 
+import copy
+
 from debate import debatir
 
 
@@ -55,7 +57,7 @@ def preguntas(resultado):
             "¿Que prueba independiente refutaria la hipotesis?"
         )
 
-    if resultado["estado"] == "APOYO_CONVERGENTE_REVISABLE":
+    if resultado["estado"] == "INDEPENDENCIA_NO_VERIFICADA":
         agregar(
             "medusa",
             "¿Que contraejemplos faltan por buscar?"
@@ -73,3 +75,32 @@ def dialogar(variantes):
         "preguntas": preguntas(resultado),
         "revision_humana": True
     }
+
+
+def registrar_respuesta(dialogo, destino, pregunta, texto):
+    """Registra una respuesta; nunca la interpreta como evidencia validada.
+
+    Devuelve copia del dialogo y una tarea explícita para corroboración.
+    """
+    if not isinstance(dialogo, dict):
+        raise ValueError("Dialogo invalido")
+    if not isinstance(texto, str) or not 0 < len(texto.strip()) <= 4096:
+        raise ValueError("Respuesta invalida")
+    disponibles = dialogo.get("preguntas", [])
+    if not any(p.get("destino") == destino and p.get("pregunta") == pregunta
+               for p in disponibles if isinstance(p, dict)):
+        raise ValueError("Pregunta no registrada")
+    copia = copy.deepcopy(dialogo)
+    respuestas = copia.setdefault("respuestas", [])
+    if any(r["destino"] == destino and r["pregunta"] == pregunta
+           for r in respuestas):
+        raise ValueError("Pregunta contestada previamente")
+    respuestas.append({
+        "destino": destino,
+        "pregunta": pregunta,
+        "respuesta": texto.strip(),
+        "estado": "PENDIENTE_DE_CORROBORACION"
+    })
+    copia["estado_respuestas"] = "REQUIERE_NUEVA_VERIFICACION"
+    copia["revision_humana"] = True
+    return copia

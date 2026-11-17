@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 
 from debate import debatir
-from jessa_interrogador import dialogar
+from jessa_interrogador import dialogar, registrar_respuesta
 from medusa_pipeline import analizar
 
 
@@ -68,10 +68,10 @@ class TestDebateEvidencial(unittest.TestCase):
             v("B", "si", .8, "Y")
         ])
         self.assertEqual(
-            r["estado"], "APOYO_CONVERGENTE_REVISABLE"
+            r["estado"], "INDEPENDENCIA_NO_VERIFICADA"
         )
         self.assertIsNone(r["ganador"])
-        self.assertEqual(r["accion"], "revision_humana")
+        self.assertEqual(r["accion"], "solicitar_corroboracion")
 
     def test_no_mezcla_afirmaciones(self):
         with self.assertRaises(ValueError):
@@ -133,10 +133,87 @@ class TestDebateEvidencial(unittest.TestCase):
 
             dialogo = r["dialogo_forense"]
             self.assertTrue(dialogo["revision_humana"])
-            self.assertEqual(
-                dialogo["debate"]["accion"],
-                "revision_humana"
-            )
+            self.assertEqual(dialogo["estado"], "VINCULO_NO_VERIFICADO")
+            self.assertIsNone(dialogo["debate"])
+
+
+    def test_confianzas_diminutas_no_demuestran_corrobacion(self):
+        r = debatir([
+            v("A", "si", .01, "X"),
+            v("B", "si", .02, "Y")
+        ])
+        self.assertEqual(r["estado"], "INDEPENDENCIA_NO_VERIFICADA")
+        self.assertEqual(r["calidad_respaldo"], "NO_CALIBRADA")
+        self.assertFalse(r["habilita_veredicto"])
+
+    def test_mismo_hash_fuente_dos_aliases(self):
+        a = v("A", "si", .9, "Alias-A")
+        b = v("B", "si", .8, "Alias-B")
+        a["fuente_sha256"] = "a" * 64
+        b["fuente_sha256"] = "a" * 64
+        r = debatir([a, b])
+        self.assertEqual(r["estado"], "CORROBORACION_INSUFICIENTE")
+        self.assertAlmostEqual(r["penalizacion_dependencia"], .8)
+        self.assertAlmostEqual(r["apoyo_ajustado"], .9)
+
+    def test_hash_fuente_invalido(self):
+        a = v("A", "si", .9)
+        a["fuente_sha256"] = "sin_hash"
+        with self.assertRaises(ValueError):
+            debatir([a])
+
+    def test_pipeline_rechaza_hash_equivocado(self):
+        with TemporaryDirectory() as carpeta:
+            archivo = Path(carpeta) / "ejemplo.py"
+            archivo.write_text("valor = 1\n")
+            a = v("A", "si", .9, "X")
+            a.update(expediente_id="CASO-1", sha256_objetivo="0" * 64)
+            r = analizar(archivo, expediente_id="CASO-1", variantes=[a])
+            self.assertEqual(r["dialogo_forense"]["estado"],
+                             "VINCULO_NO_VERIFICADO")
+            self.assertIn("OBJETIVO_NO_COINCIDE:0",
+                          r["dialogo_forense"]["motivos"])
+
+    def test_pipeline_rechaza_otro_expediente(self):
+        import hashlib
+        with TemporaryDirectory() as carpeta:
+            archivo = Path(carpeta) / "ejemplo.py"
+            archivo.write_text("valor = 1\n")
+            a = v("A", "si", .9, "X")
+            a.update(expediente_id="OTRO",
+                     sha256_objetivo=hashlib.sha256(archivo.read_bytes()).hexdigest())
+            r = analizar(archivo, expediente_id="CASO-1", variantes=[a])
+            self.assertIn("EXPEDIENTE_DIFERENTE:0",
+                          r["dialogo_forense"]["motivos"])
+
+    def test_pipeline_vinculo_sintetico_correcto(self):
+        import hashlib
+        with TemporaryDirectory() as carpeta:
+            archivo = Path(carpeta) / "ejemplo.py"
+            archivo.write_text("valor = 1\n")
+            sha = hashlib.sha256(archivo.read_bytes()).hexdigest()
+            a = v("A", "si", .9, "X")
+            b = v("B", "si", .8, "Y")
+            for variante in (a, b):
+                variante.update(expediente_id="CASO-1", sha256_objetivo=sha)
+            r = analizar(archivo, expediente_id="CASO-1", variantes=[a, b])
+            d = r["dialogo_forense"]
+            self.assertEqual(d["vinculo"]["estado"],
+                             "VINCULO_DECLARADO_COINCIDENTE")
+            self.assertEqual(d["debate"]["estado"],
+                             "INDEPENDENCIA_NO_VERIFICADA")
+
+    def test_registrar_respuesta_no_es_prueba(self):
+        original = dialogar([v("A", "si", .9, "X")])
+        q = original["preguntas"][0]
+        nuevo = registrar_respuesta(original, q["destino"],
+                                   q["pregunta"], "Respuesta no corroborada")
+        self.assertNotIn("respuestas", original)
+        self.assertEqual(nuevo["respuestas"][0]["estado"],
+                         "PENDIENTE_DE_CORROBORACION")
+        self.assertEqual(nuevo["estado_respuestas"],
+                         "REQUIERE_NUEVA_VERIFICACION")
+        self.assertIsNone(nuevo["debate"]["ganador"])
 
 
 if __name__ == "__main__":
