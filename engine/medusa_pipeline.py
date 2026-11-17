@@ -8,12 +8,13 @@ from medusa_note import cargar_nota
 from evidence_gate import inspeccionar
 from rulepack_loader import evaluar
 from audit_chain import verificar_cadena
+from jessa_interrogador import dialogar
 
 ROOT = Path(__file__).resolve().parents[1]
 PY_RULES = ROOT / "rules/packs/script_python.json"
 
 
-def analizar(archivo, baseline=None, eventos=None):
+def analizar(archivo, baseline=None, eventos=None, variantes=None):
     if (baseline is None) != (eventos is None):
         raise ValueError(
             "Baseline y eventos deben proporcionarse juntos"
@@ -55,7 +56,11 @@ def analizar(archivo, baseline=None, eventos=None):
         "rulepack": reglas,
         "audit_chain": cadena,
         "revision_humana": "PENDIENTE",
-        "veredicto": "no_automatico"
+        "veredicto": "no_automatico",
+        "dialogo_forense": (
+            dialogar(variantes)
+            if variantes is not None else None
+        )
     }
 
 
