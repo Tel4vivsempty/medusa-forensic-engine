@@ -1,0 +1,35 @@
+{
+  "schema": "medusa.rulepack.v1",
+  "id": "MEDUSA-PY-001",
+  "version": "0.1.0",
+  "execution_allowed": false,
+  "language": "python",
+  "checks": [
+    {
+      "id": "PY-HASH-001",
+      "type": "sha256",
+      "required": true
+    },
+    {
+      "id": "PY-SYNTAX-001",
+      "type": "ast_parse",
+      "required": true
+    },
+    {
+      "id": "PY-UNICODE-001",
+      "type": "mixed_scripts",
+      "severity": "review"
+    },
+    {
+      "id": "PY-BIDI-001",
+      "type": "bidi_controls",
+      "severity": "review"
+    },
+    {
+      "id": "PY-SINK-001",
+      "type": "sensitive_calls",
+      "severity": "review"
+    }
+  ],
+  "human_review_required": true
+}

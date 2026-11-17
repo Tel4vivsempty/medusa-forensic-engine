@@ -1,0 +1,43 @@
+{
+  "schema": "medusa.capability_note.v1",
+  "id": "MEDUSA-OPERATIVE-NOTE-001",
+  "version": "0.1.0",
+  "scope": "portable-public",
+  "purpose": "Memoria declarativa de capacidades y limites",
+  "principles": [
+    "Preservar evidencia original y registrar integridad",
+    "No ejecutar scripts durante inspeccion estatica",
+    "No confundir indicios con hechos comprobados",
+    "Conservar procedencia y version de las reglas",
+    "Distinguir resultados, hipotesis y juicio humano"
+  ],
+  "capabilities": [
+    {
+      "module": "academic_audit",
+      "status": "synthetic-tests"
+    },
+    {
+      "module": "evidence_gate",
+      "status": "synthetic-tests"
+    },
+    {
+      "module": "rulepack_loader",
+      "status": "synthetic-tests"
+    },
+    {
+      "module": "audit_chain",
+      "status": "local-and-synthetic-tests"
+    }
+  ],
+  "limitations": [
+    "Un hash no certifica autenticidad",
+    "Una inspeccion sin alertas no certifica seguridad",
+    "Una cadena local requiere anclaje externo",
+    "Las conclusiones interpretativas requieren revision humana"
+  ],
+  "data_policy": {
+    "public_repo": "codigo y pruebas sinteticas",
+    "private_evidence": "fuera del repositorio",
+    "automatic_verdict": false
+  }
+}
