@@ -1,6 +1,7 @@
 #!/bin/bash
 # MEDUSA - Instalable en cualquier parte
 set -e
+python engine/medusa_note.py
 echo "[1/4] Creando venv..."
 python -m venv .venv
 source .venv/bin/activate
