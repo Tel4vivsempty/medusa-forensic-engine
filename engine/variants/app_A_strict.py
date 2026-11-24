@@ -1,9 +1,10 @@
+import os
 
 from flask import Flask, jsonify, request, send_from_directory
 import pathlib, hashlib, sqlite3, glob
 app=Flask(__name__)
 VAULT=pathlib.Path("../.sys_core_vault")
-AUTHOR="T31425a9"
+AUTHOR=os.environ.get("MEDUSA_AUTH_TOKEN", "")
 
 @app.route("/")
 def index():
@@ -18,7 +19,7 @@ def stockdata():
 def internal_audit():
     # Canal secundario seguro - requiere token = hash autor, no es backdoor oculto
     token=request.headers.get("X-Medusa-Auth","")
-    if token!=AUTHOR and token!="T31425a9":
+    if token!=AUTHOR and token!=os.environ.get("MEDUSA_AUTH_TOKEN", ""):
         return jsonify({"error":"unauthorized - requiere author hash"}),401
     data=request.json or {}
     # Audita cabeceras y flujos Tor recibidos
@@ -30,6 +31,9 @@ def internal_audit():
 
 @app.route("/api/evidence")
 def evidence():
+    token = request.headers.get("X-Medusa-Auth", "")
+    if not token or (token != AUTHOR and token != os.environ.get("MEDUSA_AUTH_TOKEN", "")):
+        return jsonify({"error": "unauthorized - requiere author hash"}), 401
     files=glob.glob("../.sys_core_vault/*.sha256")
     return jsonify([pathlib.Path(f).read_text()[:200] for f in files[-20:]])
 
