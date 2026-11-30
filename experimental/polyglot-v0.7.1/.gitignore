@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.bak
+*.log
+*.db
+*.sqlite
+*.sqlite3
+*.gpg
+*.pem
+*.key
+*.json
+.env
+.env.*
+*PRIVATE*
+*private*
+.medusa/
+.jessa/
