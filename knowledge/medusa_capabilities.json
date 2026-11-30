@@ -1,7 +1,7 @@
 {
   "schema": "medusa.capability_note.v1",
   "id": "MEDUSA-OPERATIVE-NOTE-001",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "scope": "portable-public",
   "purpose": "Memoria declarativa de capacidades y limites",
   "principles": [
@@ -27,6 +27,14 @@
     {
       "module": "audit_chain",
       "status": "local-and-synthetic-tests"
+    },
+    {
+      "module": "evidence_debate",
+      "status": "synthetic-tests"
+    },
+    {
+      "module": "jessa_interrogador",
+      "status": "synthetic-tests"
     }
   ],
   "limitations": [
@@ -39,5 +47,14 @@
     "public_repo": "codigo y pruebas sinteticas",
     "private_evidence": "fuera del repositorio",
     "automatic_verdict": false
+  },
+  "decision_policy": {
+    "execution_by_consensus": false,
+    "automatic_verdict": false,
+    "dependency_penalty": true,
+    "unknown_provenance": "exclude_from_support",
+    "conflicting_source": "human_review",
+    "confidence_is_probability": false,
+    "independence_requires_verification": true
   }
 }

@@ -25,7 +25,7 @@ class TestMedusaNote(unittest.TestCase):
 
     def test_memoria_valida(self):
         nota = self.cargar()
-        self.assertEqual(nota["version"], "0.1.0")
+        self.assertEqual(nota["version"], "0.2.0")
         self.assertFalse(
             nota["data_policy"]["automatic_verdict"]
         )
