@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the specific release or commit."
+title: "MEDUSA Forensic Engine"
+type: software
+authors:
+  - name: "MEDUSA Forensic Engine contributors"
+repository-code: "https://github.com/Tel4vivsempty/medusa-forensic-engine"
+url: "https://github.com/Tel4vivsempty/medusa-forensic-engine"
