@@ -1,8 +1,17 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the specific release or commit."
+message: "Please cite this software using the following metadata."
 title: "MEDUSA Forensic Engine"
 type: software
 authors:
-  - name: "MEDUSA Forensic Engine contributors"
+  - given-names: Alejandro
+    family-names: Viveros
+version: "1.1.0-alpha"
+license: Apache-2.0
 repository-code: "https://github.com/Tel4vivsempty/medusa-forensic-engine"
 url: "https://github.com/Tel4vivsempty/medusa-forensic-engine"
+keywords:
+  - digital forensics
+  - cybersecurity
+  - evidence integrity
+  - reproducibility
+  - software provenance

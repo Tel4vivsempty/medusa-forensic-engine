@@ -16,3 +16,14 @@ cd medusa-forensic-engine
 ## Uso
 
 python engine/debate.py
+
+## License
+
+Copyright 2026 Alejandro Viveros.
+
+Licensed under the Apache License, Version 2.0.
+See [LICENSE](LICENSE).
+
+## Citation
+
+See [CITATION.cff](CITATION.cff) for academic citation metadata.
