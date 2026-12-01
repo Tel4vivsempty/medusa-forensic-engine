@@ -1,10 +1,33 @@
+import hmac
 import os
 
 from flask import Flask, jsonify, request, send_from_directory
 import pathlib, hashlib, sqlite3, glob
 app=Flask(__name__)
 VAULT=pathlib.Path("../.sys_core_vault")
-AUTHOR=os.environ.get("MEDUSA_AUTH_TOKEN", "")
+
+@app.before_request
+def enforce_authentication():
+    protected = {
+        "internal_audit", "evidence",
+        "audit_sms", "knowledge"
+    }
+
+    if request.endpoint not in protected:
+        return None
+
+    expected = os.environ.get("MEDUSA_AUTH_TOKEN", "")
+    supplied = request.headers.get("X-Medusa-Auth", "")
+
+    if not expected or not supplied:
+        return jsonify({"error": "unauthorized"}), 401
+
+    if not hmac.compare_digest(
+        supplied.encode("utf-8"),
+        expected.encode("utf-8")
+    ):
+        return jsonify({"error": "unauthorized"}), 401
+
 
 @app.route("/")
 def index():
@@ -13,14 +36,10 @@ def index():
 @app.route("/api/stockdata")
 def stockdata():
     # Backend de stockdata - legitimo
-    return jsonify({"source":"stockdata","status":"ok","author":AUTHOR,"vault_count":len(list(VAULT.glob("*.sha256")))})
+    return jsonify({"source":"stockdata","status":"ok"})
 
 @app.route("/api/internal/audit", methods=["POST"])
 def internal_audit():
-    # Canal secundario seguro - requiere token = hash autor, no es backdoor oculto
-    token=request.headers.get("X-Medusa-Auth","")
-    if token!=AUTHOR and token!=os.environ.get("MEDUSA_AUTH_TOKEN", ""):
-        return jsonify({"error":"unauthorized - requiere author hash"}),401
     data=request.json or {}
     # Audita cabeceras y flujos Tor recibidos
     from scripts.header_auditor import audit_headers
@@ -31,9 +50,6 @@ def internal_audit():
 
 @app.route("/api/evidence")
 def evidence():
-    token = request.headers.get("X-Medusa-Auth", "")
-    if not token or (token != AUTHOR and token != os.environ.get("MEDUSA_AUTH_TOKEN", "")):
-        return jsonify({"error": "unauthorized - requiere author hash"}), 401
     files=glob.glob("../.sys_core_vault/*.sha256")
     return jsonify([pathlib.Path(f).read_text()[:200] for f in files[-20:]])
 
