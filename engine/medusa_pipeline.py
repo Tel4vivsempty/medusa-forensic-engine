@@ -35,7 +35,7 @@ def _verificar_vinculo(variantes, entrada, expediente_id):
 
 
 def analizar(archivo, baseline=None, eventos=None, variantes=None,
-            expediente_id=None):
+            expediente_id=None, meta=False):
     if (baseline is None) != (eventos is None):
         raise ValueError(
             "Baseline y eventos deben proporcionarse juntos"
@@ -58,6 +58,11 @@ def analizar(archivo, baseline=None, eventos=None, variantes=None,
             raise RuntimeError(
                 "El archivo cambio durante la inspeccion"
             )
+
+    resultado_meta = None
+    if meta:
+        from meta_audit_adapter import clasificar_meta
+        resultado_meta = clasificar_meta(archivo, entrada)
 
     cadena = {"estado": "NO_SOLICITADA"}
 
@@ -100,6 +105,7 @@ def analizar(archivo, baseline=None, eventos=None, variantes=None,
             "capacidades": len(nota["capabilities"])
         },
         "evidence_gate": entrada,
+        **({"meta_audit": resultado_meta} if meta else {}),
         "rulepack": reglas,
         "audit_chain": cadena,
         "revision_humana": "PENDIENTE",
@@ -113,12 +119,16 @@ if __name__ == "__main__":
     parser.add_argument("archivo")
     parser.add_argument("--baseline")
     parser.add_argument("--eventos")
+    parser.add_argument(
+        "--meta-audit", action="store_true"
+    )
     args = parser.parse_args()
 
     resultado = analizar(
         args.archivo,
         baseline=args.baseline,
-        eventos=args.eventos
+        eventos=args.eventos,
+        meta=args.meta_audit
     )
 
     print(json.dumps(
