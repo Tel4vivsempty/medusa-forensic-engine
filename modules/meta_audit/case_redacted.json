@@ -1,0 +1,15 @@
+{
+  "case_id": "SYNTHETIC-001",
+  "source_type": "synthetic",
+  "evidence_count": 3,
+  "observed_on": "2025-01-09",
+  "observations": {
+    "profile_recognized": true,
+    "disabled_notice_visible": true,
+    "recovery_options_visible": true,
+    "historical_sessions_visible": true,
+    "last_visible_login_date": "2025-01-01",
+    "unspecified_logout_ip_visible": true,
+    "facebook_absent_from_email_account_list": true
+  }
+}
