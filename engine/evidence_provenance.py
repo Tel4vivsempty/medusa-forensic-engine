@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from evidence_gate import MAX_BYTES
-from signed_checkpoint_chain import read_limited
+from signed_checkpoint_chain import read_limited, unique_fields
 from medusa_pipeline import analizar
 
 
@@ -28,6 +28,30 @@ def verificar_procedencia(evidence, record):
 
     if stored["input_sha256"] != digest:
         raise ValueError("EVIDENCE_HASH_MISMATCH")
+
+    from signed_checkpoint_chain import unique_fields
+
+    case = json.loads(
+        data, object_pairs_hook=unique_fields
+    )
+
+    if not isinstance(case, dict):
+        raise ValueError("INVALID_EVIDENCE_SCHEMA")
+
+    case_id = case.get("case_id")
+
+    if not isinstance(case_id, str) or not case_id.strip():
+        raise ValueError("CASE_ID_REQUIRED")
+
+    case = json.loads(data, object_pairs_hook=unique_fields)
+
+    if not isinstance(case, dict):
+        raise ValueError("INVALID_EVIDENCE_SCHEMA")
+
+    case_id = case.get("case_id")
+
+    if not isinstance(case_id, str) or not case_id.strip():
+        raise ValueError("CASE_ID_REQUIRED")
 
     with TemporaryDirectory() as tmp:
         snapshot = Path(tmp) / "evidence.json"
@@ -81,6 +105,10 @@ def verificar_procedencia(evidence, record):
     return {
         "schema": "medusa.provenance.v1",
         "record_id": expected_id,
+        "case_id": case_id,
+        "reported_state": state,
+        "reported_state": state,
+        "case_id": case_id,
         "evidence_sha256": digest,
         "provenance": "DERIVATION_MATCH",
         "source_authenticity": "NOT_ESTABLISHED",

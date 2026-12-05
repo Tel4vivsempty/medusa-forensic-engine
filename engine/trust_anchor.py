@@ -102,6 +102,19 @@ def consultar_anclada(
         evidence_by_hash
     )
 
+    for record in result["records"]:
+        if record["case_id"] != trusted["scope"]:
+            raise ValueError(
+                "ANCHOR_EVIDENCE_SCOPE_MISMATCH"
+            )
+
+    result["anchor_scope"] = trusted["scope"]
+
+    for record in result["records"]:
+        if record["case_id"] != trusted["scope"]:
+            raise ValueError("ANCHOR_EVIDENCE_SCOPE_MISMATCH")
+
+    result["anchor_scope"] = trusted["scope"]
     result["anchor_origin"] = "SIGNED_PINNED_ANCHOR"
     result["anchor_sha256"] = trusted_anchor_digest
     result["anchor_signature"] = "VERIFIED"
