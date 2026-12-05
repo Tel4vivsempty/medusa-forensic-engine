@@ -16,6 +16,14 @@ def arbitrar(archivo):
 
     estado = clas["reported_account_state"]
 
+    return arbitrar_observacion(sha, estado)
+
+
+def arbitrar_observacion(sha, estado):
+
+    if estado not in {"DISABLED", "UNKNOWN"}:
+        raise ValueError("INVALID_STATE")
+
     dialogo = None
 
     if estado == "DISABLED":
