@@ -142,5 +142,75 @@ class TestTrustAnchor(unittest.TestCase):
             self.check()
 
 
+    def test_invalid_anchor_signature(self):
+        self.anchor_sig.write_bytes(bytes(64))
+
+        with self.assertRaisesRegex(
+            ValueError, "INVALID_ANCHOR_SIGNATURE"
+        ):
+            self.check()
+
+    def test_same_signing_authority(self):
+        self.anchor_private = self.private
+        self.anchor_public = self.public
+        self.anchor_trusted = self.trusted
+        self.pin = self.issue_anchor(self.head)
+
+        with self.assertRaisesRegex(
+            ValueError, "ANCHOR_KEY_NOT_SEPARATE"
+        ):
+            self.check()
+
+    def test_wrong_anchor_scope(self):
+        from trust_anchor import verificar_anclaje
+
+        with self.assertRaisesRegex(
+            ValueError, "ANCHOR_SCOPE_MISMATCH"
+        ):
+            verificar_anclaje(
+                self.anchor,
+                self.anchor_sig,
+                self.anchor_public,
+                self.anchor_trusted,
+                self.pin,
+                "OTHER-CASE"
+            )
+
+    def test_checkpoint_key_binding(self):
+        original = self.trusted
+        self.trusted = "f" * 64
+        self.pin = self.issue_anchor(self.head)
+        self.trusted = original
+
+        with self.assertRaisesRegex(
+            ValueError, "CHECKPOINT_KEY_MISMATCH"
+        ):
+            self.check()
+
+    def test_external_pin_dependency(self):
+        old_head = self.head
+        old_pin = self.pin
+
+        self.advance()
+
+        (self.events / "000002.json").unlink()
+        (self.events / "000002.sig").unlink()
+
+        self.issue_anchor(old_head)
+        self.pin = old_pin
+
+        result = self.check()
+
+        self.assertEqual(
+            result["checkpoint_chain"]["head_sha256"],
+            old_head
+        )
+
+        self.assertEqual(
+            result["anchor_independence"],
+            "NOT_ESTABLISHED"
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
