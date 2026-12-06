@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEDUSA | SHA-256</title>
+<style>
+body{background:#101827;color:white;font:16px system-ui;padding:20px;max-width:800px;margin:auto}
+section{background:#172D49;padding:20px;border-radius:10px}
+input,textarea,button{box-sizing:border-box;width:100%;padding:12px;margin:8px 0}
+button{background:#1560BD;color:white;border:0;border-radius:6px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:#89B4E7}
+</style>
+<h1>MEDUSA Ciudadano</h1>
+<h2>Verificador SHA-256</h2>
+<section>
+<label for="file">Archivo local (maximo 32 MiB)</label>
+<input type="file" id="file">
+<label for="expected">SHA-256 de referencia (opcional)</label>
+<textarea id="expected" rows="3"></textarea>
+<button id="run">Verificar archivo</button>
+<button id="test">Autoprueba criptografica</button>
+<pre id="result" role="status"></pre>
+</section>
+<p>Una coincidencia no demuestra por si sola
+autenticidad ni veracidad.</p>
+<a href="index.html">Volver a MEDUSA</a>
+<script>
+const el = id => document.getElementById(id);
+
+async function sha256(data) {
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(hash),
+    b => b.toString(16).padStart(2,"0")).join("");
+}
+
+el("run").onclick = async () => {
+  el("run").disabled = true;
+  el("result").textContent = "Procesando...";
+  try {
+    const file = el("file").files[0];
+    const expected = el("expected").value.trim().toLowerCase();
+    if (!file) throw Error("Selecciona un archivo");
+    if (file.size > 32 * 1024 * 1024)
+      throw Error("Limite de archivo excedido");
+    if (expected && !/^[a-f0-9]{64}$/.test(expected))
+      throw Error("SHA-256 de referencia invalido");
+
+    const hash = await sha256(await file.arrayBuffer());
+
+    el("result").textContent =
+      "SHA-256:\n" + hash + "\n\n" +
+      (expected
+        ? (expected === hash
+          ? "HASH COINCIDENTE"
+          : "HASH DIFERENTE")
+        : "SIN REFERENCIA EXTERNA");
+  } catch(e) {
+    el("result").textContent = "ERROR: " + e.message;
+  } finally {
+    el("run").disabled = false;
+  }
+};
+
+el("test").onclick = async () => {
+  try {
+    const hash = await sha256(new TextEncoder().encode("abc"));
+    el("result").textContent =
+      hash === "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      ? "AUTOPRUEBA SHA-256: OK"
+      : "AUTOPRUEBA SHA-256: FAIL";
+  } catch(e) {
+    el("result").textContent = "ERROR: " + e.message;
+  }
+};
+</script>
+</html>
