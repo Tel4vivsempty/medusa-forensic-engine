@@ -1,0 +1,251 @@
+{
+  "name": "PROYECTO 0",
+  "version": "0.1.0",
+  "created": "2026-12-07",
+  "status": "FOUNDATION",
+  "layers": [
+    "PERENNIS",
+    "AEGIS"
+  ],
+  "engines": [
+    "JESSA",
+    "MEDUSA"
+  ],
+  "policy": {
+    "read_only_default": true,
+    "authorization_required": true,
+    "automatic_publication": false,
+    "human_review": true
+  },
+  "traffic_baseline": {
+    "clones": 385,
+    "unique_cloners": 106,
+    "views": 22,
+    "unique_visitors": 9
+  },
+  "projects": [
+    {
+      "id": 1,
+      "name": "MEDUSA Forensic Engine",
+      "status": "COMPONENTS_FOUND",
+      "evidence": [
+        "core/medusa_core.cpp",
+        "engine/evidence_gate.py"
+      ],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 2,
+      "name": "Jessa Definitiva V2",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 3,
+      "name": "Jessa Memory Bridge",
+      "status": "COMPONENTS_FOUND",
+      "evidence": [
+        "engine/jessa_bridge.py",
+        "engine/jessa_verified_memory.py"
+      ],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 4,
+      "name": "HTTL4VIV",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 5,
+      "name": "Medusa Neural Engine",
+      "status": "COMPONENTS_FOUND",
+      "evidence": [
+        "core/neural/neural_engine.cpp"
+      ],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 6,
+      "name": "Medusa Trinity",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 7,
+      "name": "Panal Neural",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 8,
+      "name": "Organizador",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 9,
+      "name": "Correlacionador v1.1",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 10,
+      "name": "Medusa Pagos Terminal",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 11,
+      "name": "SMITI",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 12,
+      "name": "Motorola68k Basilisk",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 13,
+      "name": "TinyML Edge Fog",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 14,
+      "name": "DTN LoRa Biomimesis",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 15,
+      "name": "Dell Headless",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 16,
+      "name": "Medusa Red Casa",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 17,
+      "name": "Android Bridge ADB",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 18,
+      "name": "Auditoria Multimedia",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 19,
+      "name": "GPS Antirrobo",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 20,
+      "name": "DVR Camaras IP",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 21,
+      "name": "Meta",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 22,
+      "name": "Mercado Pago SPEI",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 23,
+      "name": "Telcel",
+      "status": "COMPONENTS_FOUND",
+      "evidence": [
+        "scripts/telcel_verificacion_auditor.py"
+      ],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 24,
+      "name": "Betmexico PROFECO",
+      "status": "COMPONENTS_FOUND",
+      "evidence": [
+        "scripts/exportar_evidencia_profeco.py"
+      ],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 25,
+      "name": "MEDUSA Full Audit",
+      "status": "PENDING_INVENTORY",
+      "evidence": [],
+      "runtime_verified": false,
+      "enabled": false
+    },
+    {
+      "id": 26,
+      "name": "MEDUSA Ciudadano",
+      "status": "COMPONENTS_FOUND",
+      "evidence": [
+        "engine/citizen_signed_report.py",
+        "docs/sha256.html"
+      ],
+      "runtime_verified": false,
+      "enabled": false
+    }
+  ]
+}
