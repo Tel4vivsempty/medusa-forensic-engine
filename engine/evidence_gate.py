@@ -95,6 +95,17 @@ def inspeccionar(ruta):
         resultado["estado"] = "INSPECCION_PDF_PRELIMINAR"
         return resultado
 
+    if not ext and ruta.name.isdecimal():
+        if __package__:
+            from .aegis_binary_adapter import inspect_binary
+        else:
+            from aegis_binary_adapter import inspect_binary
+
+        resultado["pack"] = "pack.binary.fragment"
+        resultado["binary"] = inspect_binary(datos)
+        resultado["estado"] = "INSPECCION_BINARIA_PRELIMINAR"
+        return resultado
+
     if ext not in {".py", ".sh", ".bash"}:
         resultado["estado"] = "TIPO_SIN_ADAPTADOR"
         return resultado
