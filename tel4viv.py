@@ -1,0 +1,92 @@
+"""TEL4VIV Unified Runtime v0.3."""
+
+import json
+import os
+import sys
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+VERSION = "0.3.0-dev"
+
+ROUTES = {
+    "medusa": "medusa_cli",
+    "projects": "engine.project0_cli",
+    "nexus": "engine.project0_cli",
+    "perennis": "engine.project0_cli",
+    "jessa": "engine.project0_cli",
+}
+
+def status():
+    manifest = json.loads(
+        (ROOT / "project0/manifest.json").read_text()
+    )
+
+    projects = manifest["projects"]
+
+    report = {
+        "runtime": "TEL4VIV",
+        "version": VERSION,
+        "projects": len(projects),
+        "components_found": sum(
+            p["status"] == "COMPONENTS_FOUND"
+            for p in projects
+        ),
+        "enabled": sum(
+            p["enabled"] for p in projects
+        ),
+        "runtime_verified": sum(
+            p["runtime_verified"] for p in projects
+        ),
+        "policy": manifest["policy"],
+        "decision": "HUMAN_REVIEW"
+    }
+
+    print(json.dumps(report, indent=2))
+    return 0
+
+def main():
+    args = sys.argv[1:]
+
+    if not args or args == ["--help"]:
+        print("TEL4VIV", VERSION)
+        print("  status")
+        print("  projects list")
+        print("  medusa hash FILE")
+        print("  medusa audit FILE")
+        print("  nexus verify --audit DIR")
+        print("  perennis verify --audit DIR")
+        print("  jessa explain --audit DIR")
+        return 0
+
+    if args == ["--version"]:
+        print(VERSION)
+        return 0
+
+    if args == ["status"]:
+        return status()
+
+    route = args[0]
+
+    if route not in ROUTES:
+        print("UNKNOWN_COMMAND", file=sys.stderr)
+        return 2
+
+    forwarded = args[1:] if route == "medusa" else args
+
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(ROOT)
+
+    return subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            ROUTES[route],
+            *forwarded
+        ],
+        env=env,
+        check=False
+    ).returncode
+
+if __name__ == "__main__":
+    raise SystemExit(main())
