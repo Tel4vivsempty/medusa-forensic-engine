@@ -27,3 +27,19 @@ See [LICENSE](LICENSE).
 ## Citation
 
 See [CITATION.cff](CITATION.cff) for academic citation metadata.
+
+## TEL4VIV Crypto Forensics
+
+Public demonstration of cryptocurrency market
+anomaly detection, temporal analysis and
+reproducible evidence verification.
+
+- Extreme price changes
+- Liquidity collapse detection
+- SHA-256 integrity references
+- Human review policy
+
+Anomalies do not constitute proof of fraud.
+
+Repository:
+https://github.com/Tel4vivsempty/tel4viv-crypto-forensics
