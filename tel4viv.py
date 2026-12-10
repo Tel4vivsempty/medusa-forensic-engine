@@ -1,4 +1,4 @@
-"""TEL4VIV Unified Runtime v0.3."""
+"""TEL4VIV Unified Runtime v0.4."""
 
 import json
 import os
@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.3.0-dev"
+VERSION = "0.4.0-dev"
 
 ROUTES = {
     "medusa": "medusa_cli",
@@ -57,6 +57,10 @@ def main():
         print("  nexus verify --audit DIR")
         print("  perennis verify --audit DIR")
         print("  jessa explain --audit DIR")
+        print("  jessa ground --input JSON")
+        print("  crypto verify --case JSON --sha256 HASH")
+        print("  privacy check")
+        print("  offline smoke")
         return 0
 
     if args == ["--version"]:
@@ -65,6 +69,10 @@ def main():
 
     if args == ["status"]:
         return status()
+
+    if args[0] in ("crypto", "privacy", "offline") or args[:2] == ["jessa", "ground"]:
+        from engine.tel4viv_local import main as local_main
+        return local_main(args)
 
     route = args[0]
 

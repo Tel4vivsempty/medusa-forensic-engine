@@ -24,7 +24,7 @@ def test_help():
     assert "TEL4VIV" in r.stdout
 
 def test_version():
-    assert run("--version").stdout.strip() == "0.3.0-dev"
+    assert run("--version").stdout.strip() == "0.4.0-dev"
 
 def test_status():
     r = run("status")
