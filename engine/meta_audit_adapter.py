@@ -5,7 +5,10 @@ import json
 import sys
 from pathlib import Path
 
-from evidence_gate import MAX_BYTES
+if __package__:
+    from .evidence_gate import MAX_BYTES
+else:
+    from evidence_gate import MAX_BYTES
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))

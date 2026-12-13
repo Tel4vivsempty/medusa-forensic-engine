@@ -4,11 +4,26 @@ import argparse
 import json
 from pathlib import Path
 
-from medusa_note import cargar_nota
-from evidence_gate import inspeccionar
-from rulepack_loader import evaluar
-from audit_chain import verificar_cadena
-from jessa_interrogador import dialogar
+if __package__:
+    from .medusa_note import cargar_nota
+else:
+    from medusa_note import cargar_nota
+if __package__:
+    from .evidence_gate import inspeccionar
+else:
+    from evidence_gate import inspeccionar
+if __package__:
+    from .rulepack_loader import evaluar
+else:
+    from rulepack_loader import evaluar
+if __package__:
+    from .audit_chain import verificar_cadena
+else:
+    from audit_chain import verificar_cadena
+if __package__:
+    from .jessa_interrogador import dialogar
+else:
+    from jessa_interrogador import dialogar
 
 ROOT = Path(__file__).resolve().parents[1]
 PY_RULES = ROOT / "rules/packs/script_python.json"
@@ -61,7 +76,10 @@ def analizar(archivo, baseline=None, eventos=None, variantes=None,
 
     resultado_meta = None
     if meta:
-        from meta_audit_adapter import clasificar_meta
+        if __package__:
+            from .meta_audit_adapter import clasificar_meta
+        else:
+            from meta_audit_adapter import clasificar_meta
         resultado_meta = clasificar_meta(archivo, entrada)
 
     cadena = {"estado": "NO_SOLICITADA"}

@@ -2,7 +2,10 @@
 
 import copy
 
-from debate import debatir
+if __package__:
+    from .debate import debatir
+else:
+    from debate import debatir
 
 
 def preguntas(resultado):

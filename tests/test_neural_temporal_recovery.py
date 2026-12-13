@@ -1,4 +1,5 @@
 import hashlib
+import os
 import sqlite3
 import shutil
 import subprocess
@@ -17,9 +18,19 @@ def binaries(tmp_path_factory):
     cxx = shutil.which("clang++") or shutil.which("g++")
     assert cxx, "C++ compiler required"
 
+    flags = ["-O2"]
+
+    if os.environ.get("MEDUSA_SANITIZE") == "1":
+        flags = [
+            "-O1", "-g",
+            "-fsanitize=address,undefined",
+            "-fno-omit-frame-pointer",
+            "-fno-sanitize-recover=all"
+        ]
+
     for source in sorted(CORE.glob("*.cpp")):
         subprocess.run(
-            [cxx, "-std=c++17", "-O2",
+            [cxx, "-std=c++17", *flags,
              str(source), "-lsqlite3",
              "-o", str(build / source.stem)],
             check=True,
