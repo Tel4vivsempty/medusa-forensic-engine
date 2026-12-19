@@ -3,7 +3,10 @@
 import json
 import hashlib
 from pathlib import Path
-from evidence_gate import inspeccionar
+if __package__:
+    from .evidence_gate import inspeccionar
+else:
+    from evidence_gate import inspeccionar
 
 REGISTRY = {
     "sha256": None,

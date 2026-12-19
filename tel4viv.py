@@ -70,6 +70,22 @@ def main():
     if args == ["status"]:
         return status()
 
+    if args[0] == "finance":
+        if len(args) < 2:
+            print("TEL4VIV FINANCE: crypto | credit")
+            return 0
+
+        if args[1] == "crypto":
+            from engine.tel4viv_local import main as local_main
+            return local_main(["crypto", *args[2:]])
+
+        if args[1] == "credit":
+            from engine.credit_audit import main as credit_main
+            return credit_main(args[2:])
+
+        print("UNKNOWN_FINANCE_COMMAND")
+        return 2
+
     if args[0] in ("crypto", "privacy", "offline") or args[:2] == ["jessa", "ground"]:
         from engine.tel4viv_local import main as local_main
         return local_main(args)
@@ -83,7 +99,7 @@ def main():
     forwarded = args[1:] if route == "medusa" else args
 
     env = os.environ.copy()
-    env["PYTHONPATH"] = str(ROOT)
+    env["PYTHONPATH"] = os.pathsep.join([str(ROOT), str(ROOT / "engine")])
 
     return subprocess.run(
         [
